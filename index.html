@@ -307,7 +307,7 @@
             <div class="prestige-box">
               <h2 class="section-title">Prestige: Ruf sammeln</h2>
               <p id="prestigeText"></p>
-              <p id="prestigeHint" hidden>Noch zu früh. Verdiene in diesem Lauf mindestens 25.000 Datenpakete für den ersten Rufpunkt.</p>
+              <p id="prestigeHint" hidden>Noch zu früh. Verdiene in diesem Lauf mindestens 520.000 Datenpakete für den ersten Rufpunkt.</p>
               <button type="button" class="btn-outline" id="prestigeBtn" hidden>Absichtlich erwischen lassen</button>
               <div class="btn-row" id="prestigeConfirm" hidden>
                 <button type="button" class="btn-danger" id="prestigeYes"></button>
@@ -343,7 +343,7 @@
       </div>
 
       <footer class="footer">
-        <p>Spielstand wird automatisch in deinem Browser gespeichert. Offline sammeln deine Bots mit halber Kraft weiter, bis zu 8 Stunden.</p>
+        <p>Spielstand wird automatisch in deinem Browser gespeichert. Offline sammeln deine Bots mit Viertelkraft weiter, bis zu 4 Stunden.</p>
         <p class="credit">Ein Spiel von <a href="https://www.youtube.com/@dieroteflamme" target="_blank" rel="noopener">Die rote Flamme</a></p>
       </footer>
     </main>
@@ -353,51 +353,51 @@
 
       /* Spieldaten */
       var TARGETS = [
-        { id: "wlan", name: "Nachbars WLAN", unlockCost: 0, clickMult: 1, heatPerClick: 0.01, heatPerSec: 0.002,
+        { id: "wlan", name: "Nachbars WLAN", unlockCost: 0, clickMult: 1, dpsMult: 1, heatPerClick: 0.01, heatPerSec: 0.002,
           line: "Passwort war passwort123. Ich bin enttäuscht, aber nicht überrascht.",
           unlockLine: "Drin. Der Nachbar streamt gerade Katzenvideos. Prioritäten stimmen." },
-        { id: "schule", name: "Schul-PC", unlockCost: 250, clickMult: 2, heatPerClick: 0.03, heatPerSec: 0.006,
+        { id: "schule", name: "Schul-PC", unlockCost: 250, clickMult: 1.5, dpsMult: 1.08, heatPerClick: 0.03, heatPerSec: 0.006,
           line: "Der Schul-PC läuft noch mit einem System von vor zehn Jahren. Mutig.",
           unlockLine: "Zugriff auf den Schul-PC. Die Noten lasse ich in Ruhe. Fast." },
-        { id: "drucker", name: "Büro-Drucker", unlockCost: 1500, clickMult: 4, heatPerClick: 0.05, heatPerSec: 0.012,
+        { id: "drucker", name: "Büro-Drucker", unlockCost: 2000, clickMult: 2.2, dpsMult: 1.18, heatPerClick: 0.05, heatPerSec: 0.012,
           line: "Der Drucker hat mehr offene Ports als das ganze Büro Fenster.",
           unlockLine: "Der Drucker gehört jetzt mir. Er druckt ab sofort nur noch Flammen." },
-        { id: "firma", name: "Kleine Firma", unlockCost: 8000, clickMult: 8, heatPerClick: 0.08, heatPerSec: 0.025,
+        { id: "firma", name: "Kleine Firma", unlockCost: 22000, clickMult: 3.2, dpsMult: 1.3, heatPerClick: 0.08, heatPerSec: 0.025,
           line: "IT-Sicherheit war hier ein Post-it am Monitor. Klassiker.",
           unlockLine: "Kleine Firma geknackt. Der Chef merkt es erst beim nächsten Neustart." },
-        { id: "webshop", name: "Webshop", unlockCost: 40000, clickMult: 16, heatPerClick: 0.12, heatPerSec: 0.05,
+        { id: "webshop", name: "Webshop", unlockCost: 200000, clickMult: 4.5, dpsMult: 1.45, heatPerClick: 0.12, heatPerSec: 0.05,
           line: "Der Webshop speichert Passwörter im Klartext. Ich sage nichts mehr.",
           unlockLine: "Webshop offen. Keine Sorge, ich kaufe nichts. Ich schaue nur." },
-        { id: "buecherei", name: "Stadtbücherei", unlockCost: 200000, clickMult: 32, heatPerClick: 0.18, heatPerSec: 0.09,
+        { id: "buecherei", name: "Stadtbücherei", unlockCost: 1600000, clickMult: 6.5, dpsMult: 1.6, heatPerClick: 0.18, heatPerSec: 0.09,
           line: "In der Bücherei ist es still. Zu still. Perfekt.",
           unlockLine: "Stadtbücherei drin. Alle Bücher gehören jetzt theoretisch mir." },
-        { id: "bank", name: "Bank", unlockCost: 1200000, clickMult: 64, heatPerClick: 0.26, heatPerSec: 0.14,
+        { id: "bank", name: "Bank", unlockCost: 14000000, clickMult: 15, dpsMult: 1.8, heatPerClick: 0.26, heatPerSec: 0.14,
           line: "Die Bank hat eine Firewall. Süß. Sie war offen wie ein Scheunentor.",
           unlockLine: "Bank geknackt. Ich nehme nur Datenpakete. Geld ist so analog." },
-        { id: "behoerde", name: "Behörde", unlockCost: 8000000, clickMult: 128, heatPerClick: 0.36, heatPerSec: 0.2,
+        { id: "behoerde", name: "Behörde", unlockCost: 120000000, clickMult: 22, dpsMult: 2, heatPerClick: 0.36, heatPerSec: 0.2,
           line: "Behörden-IT. Formular 7B wurde erfolgreich ignoriert.",
           unlockLine: "Behörde drin. Der Antrag auf Zugriff wurde nachträglich genehmigt." },
-        { id: "satellit", name: "Satellit", unlockCost: 60000000, clickMult: 256, heatPerClick: 0.48, heatPerSec: 0.28,
+        { id: "satellit", name: "Satellit", unlockCost: 1000000000, clickMult: 35, dpsMult: 2.25, heatPerClick: 0.48, heatPerSec: 0.28,
           line: "Ich hacke jetzt Dinge, die um die Erde kreisen. Läuft bei mir.",
           unlockLine: "Satellit übernommen. Die Aussicht ist unbezahlbar." },
-        { id: "mond", name: "Mondbasis", unlockCost: 500000000, clickMult: 512, heatPerClick: 0.62, heatPerSec: 0.38,
+        { id: "mond", name: "Mondbasis", unlockCost: 8500000000, clickMult: 60, dpsMult: 2.5, heatPerClick: 0.62, heatPerSec: 0.38,
           line: "Die Mondbasis hat WLAN. Das Passwort war mond123. Ernsthaft.",
           unlockLine: "Mondbasis drin. Ein kleiner Klick für mich, ein großer für die Flamme." },
-        { id: "internet", name: "Das Internet selbst", unlockCost: 5000000000, clickMult: 1024, heatPerClick: 0.8, heatPerSec: 0.5,
+        { id: "internet", name: "Das Internet selbst", unlockCost: 80000000000, clickMult: 100, dpsMult: 2.8, heatPerClick: 0.8, heatPerSec: 0.5,
           line: "Ich bin jetzt das Internet. Bitte keine Katzenvideos mehr. Okay, doch.",
           unlockLine: "Das Internet selbst gehört dir. Es brennt. Wie geplant." }
       ];
 
       var GENERATORS = [
-        { id: "skript", name: "Kleines Skript", baseCost: 15, baseDps: 0.3, desc: "Klickt für dich. Langsam, aber treu.", buyLine: "Skript läuft. Es ist nicht schnell, aber es beschwert sich nie." },
-        { id: "minibot", name: "Mini-Bot", baseCost: 100, baseDps: 2, desc: "Ein Bot mit großen Träumen.", buyLine: "Mini-Bot online. Er hat schon einen Namen. Er heißt Kevin." },
-        { id: "spambot", name: "Spam-Bot", baseCost: 600, baseDps: 12, desc: "Schickt Pakete, bis jemand aufgibt.", buyLine: "Spam-Bot aktiv. Irgendwo piept jetzt ein Postfach." },
-        { id: "proxy", name: "Proxy-Kette", baseCost: 3500, baseDps: 65, desc: "Deine Spur führt durch zwölf Länder.", buyLine: "Proxy-Kette steht. Viel Spaß beim Suchen, Leute." },
-        { id: "keller", name: "Serverfarm im Keller", baseCost: 20000, baseDps: 360, desc: "Heizt die Wohnung gleich mit.", buyLine: "Serverfarm läuft. Der Keller ist jetzt eine Sauna mit Daten." },
-        { id: "botnetz", name: "Botnetz", baseCost: 120000, baseDps: 2200, desc: "Tausende Geräte, ein Wille.", buyLine: "Botnetz wach. Es grüßt freundlich und arbeitet." },
-        { id: "grossrechner", name: "Frecher Großrechner", baseCost: 750000, baseDps: 14000, desc: "Hackt schneller, als du gucken kannst.", buyLine: "Der Großrechner ist drin. Er nennt mich jetzt Chef. Gefällt mir." },
-        { id: "uplink", name: "Satelliten-Uplink", baseCost: 5000000, baseDps: 90000, desc: "Datenpakete aus dem Orbit.", buyLine: "Uplink steht. Die Pakete kommen jetzt von oben." },
-        { id: "quanten", name: "Quanten-Cluster", baseCost: 40000000, baseDps: 600000, desc: "Rechnet in mehreren Realitäten gleichzeitig.", buyLine: "Quanten-Cluster an. In einer Realität habe ich schon gewonnen." }
+        { id: "skript", name: "Kleines Skript", baseCost: 25, baseDps: 0.15, desc: "Klickt für dich. Langsam, aber treu.", buyLine: "Skript läuft. Es ist nicht schnell, aber es beschwert sich nie." },
+        { id: "minibot", name: "Mini-Bot", baseCost: 200, baseDps: 0.8, desc: "Ein Bot mit großen Träumen.", buyLine: "Mini-Bot online. Er hat schon einen Namen. Er heißt Kevin." },
+        { id: "spambot", name: "Spam-Bot", baseCost: 2400, baseDps: 4.5, desc: "Schickt Pakete, bis jemand aufgibt.", buyLine: "Spam-Bot aktiv. Irgendwo piept jetzt ein Postfach." },
+        { id: "proxy", name: "Proxy-Kette", baseCost: 21000, baseDps: 26, desc: "Deine Spur führt durch zwölf Länder.", buyLine: "Proxy-Kette steht. Viel Spaß beim Suchen, Leute." },
+        { id: "keller", name: "Serverfarm im Keller", baseCost: 160000, baseDps: 150, desc: "Heizt die Wohnung gleich mit.", buyLine: "Serverfarm läuft. Der Keller ist jetzt eine Sauna mit Daten." },
+        { id: "botnetz", name: "Botnetz", baseCost: 1350000, baseDps: 900, desc: "Tausende Geräte, ein Wille.", buyLine: "Botnetz wach. Es grüßt freundlich und arbeitet." },
+        { id: "grossrechner", name: "Frecher Großrechner", baseCost: 12000000, baseDps: 6000, desc: "Hackt schneller, als du gucken kannst.", buyLine: "Der Großrechner ist drin. Er nennt mich jetzt Chef. Gefällt mir." },
+        { id: "uplink", name: "Satelliten-Uplink", baseCost: 125000000, baseDps: 45000, desc: "Datenpakete aus dem Orbit.", buyLine: "Uplink steht. Die Pakete kommen jetzt von oben." },
+        { id: "quanten", name: "Quanten-Cluster", baseCost: 1400000000, baseDps: 350000, desc: "Rechnet in mehreren Realitäten gleichzeitig.", buyLine: "Quanten-Cluster an. In einer Realität habe ich schon gewonnen." }
       ];
 
       var HARDWARE_NAMES = [
@@ -415,21 +415,21 @@
       }
 
       var UPGRADES = [
-        { id: "klick", name: "Klickkraft", baseCost: 50, costGrowth: 3.5, maxLevel: 30,
+        { id: "klick", name: "Klickkraft", baseCost: 60, costGrowth: 6, maxLevel: 25,
           desc: "Jeder Klick tut mehr weh. Für die Firewall.",
-          effectText: function (lvl) { return "Klick mal " + fmtMult(Math.pow(1.6, lvl)); } },
-        { id: "hardware", name: "Hardware", baseCost: 500, costGrowth: 6, maxLevel: 15,
+          effectText: function (lvl) { return "Klick mal " + fmtMult(Math.pow(1.45, lvl)); } },
+        { id: "hardware", name: "Hardware", baseCost: 800, costGrowth: 14, maxLevel: 15,
           desc: "Bessere Maschine, doppelte Klickstärke pro Stufe.",
           effectText: function (lvl) {
             var name = HARDWARE_NAMES[Math.min(lvl, HARDWARE_NAMES.length - 1)] || "Hardware";
             return name + ", Klick mal " + fmtMult(Math.pow(2, lvl));
           } },
-        { id: "leitung", name: "Schnelle Leitung", baseCost: 300, costGrowth: 4, maxLevel: 30,
+        { id: "leitung", name: "Schnelle Leitung", baseCost: 400, costGrowth: 5, maxLevel: 20,
           desc: "Bots und Skripte liefern schneller.",
-          effectText: function (lvl) { return "Bot-Produktion mal " + fmtMult(Math.pow(1.8, lvl)); } },
-        { id: "tarnkappe", name: "Tarnkappen-Modus", baseCost: 400, costGrowth: 3, maxLevel: 25,
+          effectText: function (lvl) { return "Bot-Produktion mal " + fmtMult(Math.pow(1.12, lvl)); } },
+        { id: "tarnkappe", name: "Tarnkappen-Modus", baseCost: 500, costGrowth: 3.4, maxLevel: 20,
           desc: "Weniger Fahndung, schnelleres Abkühlen.",
-          effectText: function (lvl) { return "Fahndungsanstieg mal " + fmtMult(Math.pow(0.72, lvl)); } }
+          effectText: function (lvl) { return "Fahndungsanstieg mal " + fmtMult(Math.pow(0.78, lvl)); } }
       ];
 
       function totalGenerators(s) {
@@ -543,13 +543,13 @@
       }
 
       /* Reine Spiellogik */
-      function rufMult(s) { return 1 + s.ruf * 0.12; }
+      function rufMult(s) { return 1 + s.ruf * 0.03; }
       function targetOf(s) {
         var i = Math.min(Math.max(s.currentTarget, 0), TARGETS.length - 1);
         return TARGETS[i];
       }
       function clickValue(s) {
-        var klick = Math.pow(1.6, s.upgrades.klick || 0);
+        var klick = Math.pow(1.45, s.upgrades.klick || 0);
         var hardware = Math.pow(2, s.upgrades.hardware || 0);
         return klick * hardware * targetOf(s).clickMult * rufMult(s);
       }
@@ -558,24 +558,24 @@
         for (var i = 0; i < GENERATORS.length; i++) {
           sum += (s.generators[GENERATORS[i].id] || 0) * GENERATORS[i].baseDps;
         }
-        var leitung = Math.pow(1.8, s.upgrades.leitung || 0);
-        var zielBonus = Math.sqrt(targetOf(s).clickMult);
+        var leitung = Math.pow(1.12, s.upgrades.leitung || 0);
+        var zielBonus = targetOf(s).dpsMult;
         return sum * leitung * zielBonus * rufMult(s);
       }
       function dps(s) { return baseDps(s) * (s.versteckt ? 0.25 : 1); }
-      function heatGainFactor(s) { return Math.pow(0.72, s.upgrades.tarnkappe || 0); }
+      function heatGainFactor(s) { return Math.pow(0.78, s.upgrades.tarnkappe || 0); }
       function heatDecay(s) {
-        var base = 0.04 + (s.upgrades.tarnkappe || 0) * 0.03;
+        var base = 0.04 + (s.upgrades.tarnkappe || 0) * 0.025;
         return s.versteckt ? base + 2 : base;
       }
       function generatorCost(g, owned, amount) {
-        var growth = 1.15;
+        var growth = 1.3;
         var first = g.baseCost * Math.pow(growth, owned);
         if (amount <= 1) return Math.ceil(first);
         return Math.ceil(first * ((Math.pow(growth, amount) - 1) / (growth - 1)));
       }
       function upgradeCost(u, level) { return Math.ceil(u.baseCost * Math.pow(u.costGrowth, level)); }
-      function pendingRuf(s) { return Math.floor(Math.sqrt(s.runEarned / 25000)); }
+      function pendingRuf(s) { return Math.floor(10 * Math.log10(s.runEarned / 2000000 + 1)); }
       function wipeCost(s) { return Math.max(20, Math.ceil(s.pakete * 0.15)); }
 
       /* Zustand und Oberflaeche */
@@ -583,7 +583,7 @@
       var buyAmount = 1;
       var logEntries = [];
       var bonusUntil = 0;
-      var nextBonusAt = Date.now() + 60000;
+      var nextBonusAt = Date.now() + 120000;
       var warned70 = false;
       var warned90 = false;
       var confirmPrestige = false;
@@ -785,7 +785,7 @@
 
       function claimBonus() {
         if (!bonusUntil || Date.now() > bonusUntil) return;
-        var gain = Math.max(50, state.pakete * 0.15 + baseDps(state) * 60);
+        var gain = Math.max(25, baseDps(state) * 45);
         bonusUntil = 0;
         pushLog("Offenes Fenster genutzt. " + fmt(gain) + " Datenpakete eingesackt.", "good");
         showToast("Bonus: +" + fmt(gain) + " Datenpakete");
@@ -825,7 +825,7 @@
         genButtons = {};
         GENERATORS.forEach(function (gen) {
           var owned = state.generators[gen.id] || 0;
-          var visible = owned > 0 || state.runEarned >= gen.baseCost * 0.4 || gen.baseCost <= 100;
+          var visible = owned > 0 || state.runEarned >= gen.baseCost * 0.4 || gen.baseCost <= 200;
           var li = document.createElement("li");
           if (!visible) {
             li.className = "locked-row";
@@ -916,7 +916,7 @@
           }
           var desc = document.createElement("p");
           desc.className = "desc";
-          desc.textContent = "Klick mal " + fmt(t.clickMult) +
+          desc.textContent = "Klick mal " + fmtMult(t.clickMult) + " · Bots mal " + fmtMult(t.dpsMult) +
             (unlocked ? " · freigeschaltet"
               : isNext ? " · Freischalten kostet " + fmt(t.unlockCost) + " Pakete"
               : " · erst das Ziel davor knacken");
@@ -1024,7 +1024,7 @@
         el("targetName").textContent = target.name;
         el("targetLine").textContent = target.line;
         var hardwareLevel = s.upgrades.hardware || 0;
-        el("targetMeta").textContent = "Klick mal " + fmt(target.clickMult) + " · Hardware: " +
+        el("targetMeta").textContent = "Klick mal " + fmtMult(target.clickMult) + " · Bots mal " + fmtMult(target.dpsMult) + " · Hardware: " +
           (hardwareLevel === 0 ? "Alter Laptop" : "Stufe " + hardwareLevel);
 
         var hackBtn = el("hackBtn");
@@ -1050,7 +1050,7 @@
         /* Bots: neu aufbauen, wenn sich Sichtbarkeit oder Besitz aendert */
         var genSig = buyAmount + "|" + GENERATORS.map(function (g) {
           var owned = s.generators[g.id] || 0;
-          var visible = owned > 0 || s.runEarned >= g.baseCost * 0.4 || g.baseCost <= 100;
+          var visible = owned > 0 || s.runEarned >= g.baseCost * 0.4 || g.baseCost <= 200;
           return (visible ? "1" : "0") + ":" + owned;
         }).join(",");
         if (genSig !== signatures.gen) { signatures.gen = genSig; buildGenerators(); }
@@ -1078,7 +1078,7 @@
 
         var rufPending = pendingRuf(s);
         el("prestigeText").innerHTML =
-          "Lass dich absichtlich erwischen und starte neu. Dafür gibt es Ruf, und jeder Rufpunkt macht alles dauerhaft um 12 Prozent schneller. Aktuell würdest du <strong>" +
+          "Lass dich absichtlich erwischen und starte neu. Dafür gibt es Ruf, und jeder Rufpunkt macht alles dauerhaft um 3 Prozent schneller. Aktuell würdest du <strong>" +
           fmt(rufPending) + " Ruf</strong> bekommen. Bots, Upgrades und Ziele gehen dabei verloren. Ruf und Erfolge bleiben.";
         el("prestigeHint").hidden = rufPending >= 1;
         el("prestigeBtn").hidden = rufPending < 1 || confirmPrestige;
@@ -1136,7 +1136,7 @@
         }
         if (now >= nextBonusAt && !bonusUntil) {
           bonusUntil = now + 12000;
-          nextBonusAt = now + 70000 + Math.random() * 60000;
+          nextBonusAt = now + 180000 + Math.random() * 120000;
           pushLog("Offenes Fenster entdeckt. Schnell zugreifen, bevor es jemand schließt.", "good");
         }
 
@@ -1163,8 +1163,8 @@
 
         var elapsedSec = Math.max(0, (now - state.lastSaved) / 1000);
         if (elapsedSec > 120 && state.dpsSnapshot > 0) {
-          var capped = Math.min(elapsedSec, 8 * 3600);
-          var gain = capped * state.dpsSnapshot * 0.5;
+          var capped = Math.min(elapsedSec, 4 * 3600);
+          var gain = capped * state.dpsSnapshot * 0.25;
           if (gain >= 1) {
             state.pakete += gain;
             state.runEarned += gain;
@@ -1172,7 +1172,7 @@
             state.heat = Math.max(0, state.heat - elapsedSec / 60);
             el("offlineText").innerHTML =
               "Während du weg warst (" + Math.round(elapsedSec / 60) + " Min.), haben deine Bots <strong>" +
-              fmt(gain) + " Datenpakete</strong> gesammelt. Halbe Kraft, ganze Treue.";
+              fmt(gain) + " Datenpakete</strong> gesammelt. Viertelkraft, ganze Treue.";
             el("offlineBanner").hidden = false;
           }
         }
