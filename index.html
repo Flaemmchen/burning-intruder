@@ -1,0 +1,1233 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="author" content="Die rote Flamme" />
+    <meta
+      name="description"
+      content="Burning Intruder: ein Hacking-Incremental-Spiel von Die rote Flamme. Klein anfangen im Nachbars-WLAN, Datenpakete sammeln, Bots aufrüsten und sich bis zum Internet selbst hocharbeiten."
+    />
+    <link rel="icon" href="data:," />
+    <title>Burning Intruder</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0a0505;
+        --surface: #170c09;
+        --surface2: #201009;
+        --surface3: #2a130a;
+        --text: #f5e9e2;
+        --dim: #b08d7f;
+        --border: #3d1d14;
+        --accent: #ff2a1a;
+        --accent2: #ff7a1a;
+        --green: #7dff9a;
+        --amber: #ffb01a;
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; min-height: 2.5rem; }
+      button:disabled { cursor: not-allowed; }
+      button:focus-visible, a:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+      h1, h2, p, ul, ol, dl, dd { margin: 0; }
+      ul, ol { padding: 0; list-style: none; }
+
+      .wrap { max-width: 72rem; margin: 0 auto; padding: 0.75rem 0.75rem 2.5rem; }
+      @media (min-width: 640px) { .wrap { padding: 0.75rem 1.25rem 2.5rem; } }
+
+      .brand { display: flex; align-items: center; gap: 0.5rem; padding: 0 0.25rem 0.5rem; flex-wrap: wrap; }
+      .brand .flame { width: 1.75rem; height: 1.75rem; color: var(--accent); flex: none; }
+      .brand .name { font-size: 1.25rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.2em; }
+      .brand .name span { color: var(--accent); }
+      .brand .tagline { font-size: 0.75rem; color: var(--dim); }
+      @media (max-width: 639px) { .brand .tagline { display: none; } }
+
+      .panel { border: 1px solid var(--border); background: var(--surface); }
+      .stats { padding: 0.75rem 1rem; }
+      .stats-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.5rem 1.5rem; }
+      .label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--dim); }
+      .pakete { font-size: 2.25rem; font-weight: 700; line-height: 1.05; }
+      @media (min-width: 640px) { .pakete { font-size: 3rem; } }
+      .stats-side { display: flex; gap: 1.25rem; text-align: right; }
+      .stats-side .value { font-size: 1.125rem; font-weight: 700; color: var(--accent2); }
+      .stats-side .value.green { color: var(--green); }
+      .stats-side .value .sub { margin-left: 0.25rem; font-size: 0.75rem; font-weight: 400; color: var(--dim); }
+
+      .heat { margin-top: 0.75rem; }
+      .heat-head { display: flex; align-items: center; justify-content: space-between; font-size: 0.75rem; }
+      .heat-head .num { font-weight: 700; }
+      .heat-bar { margin-top: 0.25rem; height: 0.75rem; width: 100%; overflow: hidden; border: 1px solid var(--border); background: rgba(0,0,0,0.6); }
+      .heat-fill { height: 100%; width: 0%; transition: width 0.2s linear; background: var(--green); }
+      .heat-warn { margin-top: 0.25rem; font-size: 0.75rem; font-weight: 700; color: var(--accent); }
+
+      .banner { margin-top: 0.75rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; border: 1px solid var(--green); background: var(--surface); padding: 0.75rem 1rem; font-size: 0.875rem; }
+      .banner strong { color: var(--green); }
+      .banner button { flex: none; border: 1px solid var(--border); padding: 0.25rem 0.75rem; font-size: 0.875rem; }
+      .toast { margin-top: 0.75rem; border: 1px solid var(--accent2); background: var(--surface2); padding: 0.5rem 1rem; font-size: 0.875rem; font-weight: 700; }
+      [hidden] { display: none !important; }
+
+      .grid { margin-top: 0.75rem; display: grid; gap: 0.75rem; }
+      @media (min-width: 1024px) { .grid { grid-template-columns: 1fr 1fr; align-items: start; } }
+
+      .hack-panel { padding: 1rem; }
+      .target-name { margin-top: 0.25rem; font-size: 1.5rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+      @media (min-width: 640px) { .target-name { font-size: 1.875rem; } }
+      .target-line { margin-top: 0.25rem; min-height: 2.5rem; font-size: 0.875rem; color: var(--dim); }
+      .target-meta { font-size: 0.75rem; color: var(--dim); }
+
+      .hack-zone { position: relative; margin-top: 1rem; }
+      .floater { position: absolute; top: 0.5rem; z-index: 2; pointer-events: none; font-size: 1.25rem; font-weight: 700; color: var(--accent2); animation: floatUp 0.9s ease-out forwards; }
+      .hack-btn {
+        display: flex; width: 100%; min-height: 11rem; flex-direction: column; align-items: center; justify-content: center;
+        gap: 0.25rem; border: 2px solid var(--accent); background: var(--surface2); padding: 1.5rem 1rem; text-align: center;
+        transition: transform 0.05s ease, background 0.15s ease; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+      }
+      .hack-btn:hover:not(:disabled) { background: var(--surface3); }
+      .hack-btn:active:not(:disabled) { transform: scale(0.98); }
+      .hack-btn:disabled { border-color: var(--border); background: rgba(0,0,0,0.5); color: var(--dim); }
+      .hack-btn .flame { width: 4rem; height: 4rem; color: var(--accent); }
+      .hack-btn:disabled .flame { color: var(--dim); }
+      .hack-btn .big { font-size: 1.875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; }
+      .hack-btn .small { font-size: 0.875rem; color: var(--dim); }
+      .hack-btn .prompt { font-size: 0.75rem; color: var(--dim); }
+
+      .bonus-btn { margin-top: 0.75rem; width: 100%; border: 2px solid var(--green); background: rgba(0,0,0,0.4); padding: 0.75rem 1rem; font-size: 1rem; font-weight: 700; color: var(--green); }
+
+      .actions { margin-top: 0.75rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+      .action-btn { border: 1px solid var(--border); background: rgba(0,0,0,0.3); padding: 0.5rem 0.75rem; font-size: 0.875rem; font-weight: 700; text-align: center; }
+      .action-btn:disabled { opacity: 0.4; }
+      .action-btn .sub { display: block; font-size: 0.75rem; font-weight: 400; color: var(--dim); }
+
+      .terminal { margin-top: 1rem; border: 1px solid var(--border); background: rgba(0,0,0,0.6); padding: 0.5rem 0.75rem; }
+      .terminal ul { margin-top: 0.25rem; font-size: 0.875rem; }
+      .terminal li { margin-top: 0.25rem; overflow-wrap: anywhere; }
+      .terminal li:first-child { margin-top: 0; }
+      .log-good { color: var(--green); }
+      .log-warn { color: var(--accent2); }
+      .log-bad { font-weight: 700; color: var(--accent); }
+      .log-info { color: var(--text); }
+      .log-dim { color: var(--dim); }
+
+      .tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--border); }
+      .tab-btn { padding: 0.75rem 0.5rem; font-size: 0.875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--dim); }
+      .tab-btn[aria-selected="true"] { background: var(--surface2); color: var(--accent2); }
+      .tab-body { padding: 1rem; }
+      .section-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+      .section-title { font-size: 1rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+      .section-title.spaced { margin-top: 1.25rem; }
+      .section-text { margin-top: 0.25rem; font-size: 0.875rem; color: var(--dim); }
+      .buy-amount { display: flex; border: 1px solid var(--border); flex: none; }
+      .buy-amount button { padding: 0.25rem 0.75rem; font-size: 0.875rem; font-weight: 700; color: var(--dim); min-height: 2.5rem; }
+      .buy-amount button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+
+      .shop-list { margin-top: 0.5rem; }
+      .shop-list > li { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 0; border-top: 1px solid var(--border); }
+      .shop-list > li:first-child { border-top: none; }
+      .shop-list .info { min-width: 0; }
+      .shop-list .item-name { font-weight: 700; }
+      .shop-list .owned { color: var(--accent2); }
+      .shop-list .desc { font-size: 0.75rem; color: var(--dim); }
+      .shop-list .locked-row { font-size: 0.875rem; color: var(--dim); justify-content: flex-start; }
+      .shop-list .locked-row .desc { font-size: 0.75rem; }
+      .buy-btn { flex: none; border: 1px solid var(--accent); padding: 0.5rem 0.75rem; font-size: 0.875rem; font-weight: 700; text-align: center; min-width: 5.5rem; }
+      .buy-btn:disabled { border-color: var(--border); opacity: 0.4; }
+      .buy-btn .sub { display: block; font-size: 0.75rem; font-weight: 400; color: var(--dim); }
+
+      .prestige-box { margin-top: 1.25rem; border: 1px solid var(--border); background: rgba(0,0,0,0.3); padding: 0.75rem 1rem; }
+      .prestige-box p { margin-top: 0.25rem; font-size: 0.875rem; color: var(--dim); }
+      .prestige-box strong { color: var(--green); }
+      .btn-row { margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+      .btn-danger { border: 1px solid var(--accent); background: var(--accent); color: #fff; padding: 0.5rem 1rem; font-size: 0.875rem; font-weight: 700; }
+      .btn-plain { border: 1px solid var(--border); padding: 0.5rem 1rem; font-size: 0.875rem; font-weight: 700; }
+      .btn-outline { margin-top: 0.75rem; border: 1px solid var(--accent); padding: 0.5rem 1rem; font-size: 0.875rem; font-weight: 700; }
+      .btn-outline.plain { border-color: var(--border); }
+
+      .target-list { margin-top: 0.75rem; display: grid; gap: 0.5rem; }
+      .target-list > li { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; border: 1px solid var(--border); background: rgba(0,0,0,0.2); padding: 0.75rem; }
+      .target-list > li.active { border-color: var(--accent); background: var(--surface2); }
+      .target-list > li.far { opacity: 0.5; }
+      .target-list .info { min-width: 0; }
+      .target-list .item-name { font-weight: 700; }
+      .target-list .active-tag { margin-left: 0.5rem; font-size: 0.75rem; color: var(--accent2); }
+      .target-list .desc { font-size: 0.75rem; color: var(--dim); }
+
+      .stat-grid { margin-top: 0.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; font-size: 0.875rem; }
+      .stat-grid > div { border: 1px solid var(--border); background: rgba(0,0,0,0.2); padding: 0.5rem 0.75rem; }
+      .stat-grid dt { font-size: 0.75rem; color: var(--dim); }
+      .stat-grid dd { font-size: 1.125rem; font-weight: 700; }
+
+      .ach-list { margin-top: 0.5rem; }
+      .ach-list > li { padding: 0.5rem 0; border-top: 1px solid var(--border); font-size: 0.875rem; }
+      .ach-list > li:first-child { border-top: none; }
+      .ach-list > li.locked { opacity: 0.45; }
+      .ach-list .item-name { font-weight: 700; }
+      .ach-list .mark-done { color: var(--green); }
+      .ach-list .mark-open { color: var(--dim); }
+      .ach-list .desc { font-size: 0.75rem; color: var(--dim); }
+
+      .footer { margin-top: 1.5rem; text-align: center; font-size: 0.75rem; color: var(--dim); }
+      .footer .credit { margin-top: 0.5rem; font-size: 0.8125rem; }
+      .footer a { color: var(--accent2); text-decoration: none; padding: 0.5rem 0.25rem; display: inline-block; }
+      .footer a:hover { text-decoration: underline; }
+
+      @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+      @keyframes floatUp {
+        0% { opacity: 1; transform: translateY(0) scale(1); }
+        100% { opacity: 0; transform: translateY(-72px) scale(1.15); }
+      }
+      @keyframes flamePulse {
+        0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px rgba(255, 60, 20, 0.8)); }
+        50% { transform: scale(1.08); filter: drop-shadow(0 0 16px rgba(255, 90, 20, 0.95)); }
+      }
+      @keyframes alarmPulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(255, 42, 26, 0); }
+        50% { box-shadow: 0 0 0 4px rgba(255, 42, 26, 0.45); }
+      }
+      .cursor-blink { animation: blink 1s step-end infinite; }
+      .flame-pulse { animation: flamePulse 1.6s ease-in-out infinite; }
+      .alarm-pulse { animation: alarmPulse 1s ease-in-out infinite; }
+      @media (prefers-reduced-motion: reduce) {
+        .cursor-blink, .flame-pulse, .alarm-pulse, .floater { animation: none; }
+        .heat-fill { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="brand">
+        <svg class="flame flame-pulse" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3.2-1.2 4.6-2.6 6C8.1 9.3 7 10.8 7 13a5 5 0 0 0 10 0c0-1.6-.7-2.8-1.5-4-.4 1-1 1.7-2 2.2.3-2.9-.3-6.4-1.5-9.2zM12 22a7.5 7.5 0 0 1-7.5-7.5c0-3 1.6-5.2 3.2-7C9.4 5.6 11 3.9 11.2 1c3 2 4.6 4.7 4.5 7.8.8-.6 1.4-1.5 1.8-2.6 1.2 1.6 2 3.6 2 5.8A7.5 7.5 0 0 1 12 22z"/></svg>
+        <p class="name">Burning <span>Intruder</span></p>
+        <p class="tagline">Vom Nachbars-WLAN bis zum Internet selbst.</p>
+      </div>
+
+      <section class="panel stats" aria-label="Spielstand">
+        <div class="stats-row">
+          <div>
+            <p class="label">Datenpakete</p>
+            <p class="pakete" id="pakete">0</p>
+          </div>
+          <div class="stats-side">
+            <div>
+              <p class="label">Pro Sekunde</p>
+              <p class="value" id="perSec">0</p>
+            </div>
+            <div>
+              <p class="label">Pro Klick</p>
+              <p class="value" id="perClick">+1</p>
+            </div>
+            <div>
+              <p class="label">Ruf</p>
+              <p class="value green"><span id="ruf">0</span><span class="sub" id="rufMult">mal 1</span></p>
+            </div>
+          </div>
+        </div>
+        <div class="heat">
+          <div class="heat-head">
+            <span class="label" id="heatLabel">Fahndungsstufe</span>
+            <span class="num" id="heatNum">0 von 100</span>
+          </div>
+          <div class="heat-bar" role="progressbar" aria-label="Fahndungsstufe" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="heatBar">
+            <div class="heat-fill" id="heatFill"></div>
+          </div>
+          <p class="heat-warn" id="heatWarn" hidden>Achtung: Bei 100 wirst du erwischt und startest neu. Spuren verwischen oder verstecken.</p>
+        </div>
+      </section>
+
+      <div class="banner" id="offlineBanner" hidden>
+        <p id="offlineText"></p>
+        <button type="button" id="offlineOk">Gut so</button>
+      </div>
+
+      <div class="toast" id="toast" role="status" hidden></div>
+
+      <div class="grid">
+        <section class="panel hack-panel" aria-label="Hacken">
+          <p class="label" id="targetStage">Aktuelles Ziel, Stufe 1 von 11</p>
+          <h1 class="target-name" id="targetName">Nachbars WLAN</h1>
+          <p class="target-line" id="targetLine"></p>
+          <p class="target-meta" id="targetMeta"></p>
+
+          <div class="hack-zone" id="hackZone">
+            <button type="button" class="hack-btn" id="hackBtn">
+              <svg class="flame flame-pulse" id="hackFlame" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3.2-1.2 4.6-2.6 6C8.1 9.3 7 10.8 7 13a5 5 0 0 0 10 0c0-1.6-.7-2.8-1.5-4-.4 1-1 1.7-2 2.2.3-2.9-.3-6.4-1.5-9.2zM12 22a7.5 7.5 0 0 1-7.5-7.5c0-3 1.6-5.2 3.2-7C9.4 5.6 11 3.9 11.2 1c3 2 4.6 4.7 4.5 7.8.8-.6 1.4-1.5 1.8-2.6 1.2 1.6 2 3.6 2 5.8A7.5 7.5 0 0 1 12 22z"/></svg>
+              <span class="big" id="hackBig">Hacken</span>
+              <span class="small" id="hackSmall">+1 Datenpaket pro Klick</span>
+              <span class="prompt">&gt; zugriff_gewährt<span class="cursor-blink">_</span></span>
+            </button>
+          </div>
+
+          <button type="button" class="bonus-btn" id="bonusBtn" hidden>Offenes Fenster. Bonus einsacken.</button>
+
+          <div class="actions">
+            <button type="button" class="action-btn" id="wipeBtn">
+              Spuren verwischen
+              <span class="sub" id="wipeSub">Fahndung minus 45, kostet 20 Pakete</span>
+            </button>
+            <button type="button" class="action-btn" id="hideBtn">
+              <span id="hideTitle">Verstecken</span>
+              <span class="sub" id="hideSub">Nur 25 Prozent Produktion, Fahndung sinkt</span>
+            </button>
+          </div>
+
+          <div class="terminal" aria-label="Terminal">
+            <p class="label">Terminal</p>
+            <ul id="logList"><li class="log-dim">&gt; Bereit.</li></ul>
+          </div>
+        </section>
+
+        <section class="panel" aria-label="Aufrüstung und Ziele">
+          <div class="tabs" role="tablist" aria-label="Bereiche">
+            <button type="button" class="tab-btn" role="tab" id="tabBtn-aufruesten" aria-selected="true" data-tab="aufruesten">Aufrüsten</button>
+            <button type="button" class="tab-btn" role="tab" id="tabBtn-ziele" aria-selected="false" data-tab="ziele">Ziele</button>
+            <button type="button" class="tab-btn" role="tab" id="tabBtn-erfolge" aria-selected="false" data-tab="erfolge">Erfolge</button>
+          </div>
+
+          <div class="tab-body" id="tab-aufruesten">
+            <div class="section-head">
+              <h2 class="section-title">Bots und Skripte</h2>
+              <div class="buy-amount" aria-label="Kaufmenge">
+                <button type="button" id="buy1" aria-pressed="true">mal 1</button>
+                <button type="button" id="buy10" aria-pressed="false">mal 10</button>
+              </div>
+            </div>
+            <ul class="shop-list" id="genList"></ul>
+
+            <h2 class="section-title spaced">Upgrades</h2>
+            <ul class="shop-list" id="upList"></ul>
+
+            <div class="prestige-box">
+              <h2 class="section-title">Prestige: Ruf sammeln</h2>
+              <p id="prestigeText"></p>
+              <p id="prestigeHint" hidden>Noch zu früh. Verdiene in diesem Lauf mindestens 25.000 Datenpakete für den ersten Rufpunkt.</p>
+              <button type="button" class="btn-outline" id="prestigeBtn" hidden>Absichtlich erwischen lassen</button>
+              <div class="btn-row" id="prestigeConfirm" hidden>
+                <button type="button" class="btn-danger" id="prestigeYes"></button>
+                <button type="button" class="btn-plain" id="prestigeNo">Doch nicht</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-body" id="tab-ziele" hidden>
+            <h2 class="section-title">Die Leiter nach oben</h2>
+            <p class="section-text">Größere Ziele geben mehr Pakete pro Klick und stärken deine Bots. Aber die Fahndung steigt schneller. Kleiner Tipp: Tarnkappe kaufen, bevor es heiß wird.</p>
+            <ol class="target-list" id="targetList"></ol>
+          </div>
+
+          <div class="tab-body" id="tab-erfolge" hidden>
+            <h2 class="section-title">Statistik</h2>
+            <dl class="stat-grid" id="statGrid"></dl>
+
+            <h2 class="section-title spaced">Erfolge</h2>
+            <ul class="ach-list" id="achList"></ul>
+
+            <div class="prestige-box">
+              <h2 class="section-title">Komplett neu starten</h2>
+              <p>Löscht alles, auch Ruf und Erfolge. Wirklich alles. Der alte Laptop bleibt.</p>
+              <button type="button" class="btn-outline plain" id="resetBtn">Spielstand löschen</button>
+              <div class="btn-row" id="resetConfirm" hidden>
+                <button type="button" class="btn-danger" id="resetYes">Ja, alles löschen</button>
+                <button type="button" class="btn-plain" id="resetNo">Abbrechen</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="footer">
+        <p>Spielstand wird automatisch in deinem Browser gespeichert. Offline sammeln deine Bots mit halber Kraft weiter, bis zu 8 Stunden.</p>
+        <p class="credit">Ein Spiel von <a href="https://www.youtube.com/@dieroteflamme" target="_blank" rel="noopener">Die rote Flamme</a></p>
+      </footer>
+    </main>
+
+    <script>
+      "use strict";
+
+      /* Spieldaten */
+      var TARGETS = [
+        { id: "wlan", name: "Nachbars WLAN", unlockCost: 0, clickMult: 1, heatPerClick: 0.01, heatPerSec: 0.002,
+          line: "Passwort war passwort123. Ich bin enttäuscht, aber nicht überrascht.",
+          unlockLine: "Drin. Der Nachbar streamt gerade Katzenvideos. Prioritäten stimmen." },
+        { id: "schule", name: "Schul-PC", unlockCost: 250, clickMult: 2, heatPerClick: 0.03, heatPerSec: 0.006,
+          line: "Der Schul-PC läuft noch mit einem System von vor zehn Jahren. Mutig.",
+          unlockLine: "Zugriff auf den Schul-PC. Die Noten lasse ich in Ruhe. Fast." },
+        { id: "drucker", name: "Büro-Drucker", unlockCost: 1500, clickMult: 4, heatPerClick: 0.05, heatPerSec: 0.012,
+          line: "Der Drucker hat mehr offene Ports als das ganze Büro Fenster.",
+          unlockLine: "Der Drucker gehört jetzt mir. Er druckt ab sofort nur noch Flammen." },
+        { id: "firma", name: "Kleine Firma", unlockCost: 8000, clickMult: 8, heatPerClick: 0.08, heatPerSec: 0.025,
+          line: "IT-Sicherheit war hier ein Post-it am Monitor. Klassiker.",
+          unlockLine: "Kleine Firma geknackt. Der Chef merkt es erst beim nächsten Neustart." },
+        { id: "webshop", name: "Webshop", unlockCost: 40000, clickMult: 16, heatPerClick: 0.12, heatPerSec: 0.05,
+          line: "Der Webshop speichert Passwörter im Klartext. Ich sage nichts mehr.",
+          unlockLine: "Webshop offen. Keine Sorge, ich kaufe nichts. Ich schaue nur." },
+        { id: "buecherei", name: "Stadtbücherei", unlockCost: 200000, clickMult: 32, heatPerClick: 0.18, heatPerSec: 0.09,
+          line: "In der Bücherei ist es still. Zu still. Perfekt.",
+          unlockLine: "Stadtbücherei drin. Alle Bücher gehören jetzt theoretisch mir." },
+        { id: "bank", name: "Bank", unlockCost: 1200000, clickMult: 64, heatPerClick: 0.26, heatPerSec: 0.14,
+          line: "Die Bank hat eine Firewall. Süß. Sie war offen wie ein Scheunentor.",
+          unlockLine: "Bank geknackt. Ich nehme nur Datenpakete. Geld ist so analog." },
+        { id: "behoerde", name: "Behörde", unlockCost: 8000000, clickMult: 128, heatPerClick: 0.36, heatPerSec: 0.2,
+          line: "Behörden-IT. Formular 7B wurde erfolgreich ignoriert.",
+          unlockLine: "Behörde drin. Der Antrag auf Zugriff wurde nachträglich genehmigt." },
+        { id: "satellit", name: "Satellit", unlockCost: 60000000, clickMult: 256, heatPerClick: 0.48, heatPerSec: 0.28,
+          line: "Ich hacke jetzt Dinge, die um die Erde kreisen. Läuft bei mir.",
+          unlockLine: "Satellit übernommen. Die Aussicht ist unbezahlbar." },
+        { id: "mond", name: "Mondbasis", unlockCost: 500000000, clickMult: 512, heatPerClick: 0.62, heatPerSec: 0.38,
+          line: "Die Mondbasis hat WLAN. Das Passwort war mond123. Ernsthaft.",
+          unlockLine: "Mondbasis drin. Ein kleiner Klick für mich, ein großer für die Flamme." },
+        { id: "internet", name: "Das Internet selbst", unlockCost: 5000000000, clickMult: 1024, heatPerClick: 0.8, heatPerSec: 0.5,
+          line: "Ich bin jetzt das Internet. Bitte keine Katzenvideos mehr. Okay, doch.",
+          unlockLine: "Das Internet selbst gehört dir. Es brennt. Wie geplant." }
+      ];
+
+      var GENERATORS = [
+        { id: "skript", name: "Kleines Skript", baseCost: 15, baseDps: 0.3, desc: "Klickt für dich. Langsam, aber treu.", buyLine: "Skript läuft. Es ist nicht schnell, aber es beschwert sich nie." },
+        { id: "minibot", name: "Mini-Bot", baseCost: 100, baseDps: 2, desc: "Ein Bot mit großen Träumen.", buyLine: "Mini-Bot online. Er hat schon einen Namen. Er heißt Kevin." },
+        { id: "spambot", name: "Spam-Bot", baseCost: 600, baseDps: 12, desc: "Schickt Pakete, bis jemand aufgibt.", buyLine: "Spam-Bot aktiv. Irgendwo piept jetzt ein Postfach." },
+        { id: "proxy", name: "Proxy-Kette", baseCost: 3500, baseDps: 65, desc: "Deine Spur führt durch zwölf Länder.", buyLine: "Proxy-Kette steht. Viel Spaß beim Suchen, Leute." },
+        { id: "keller", name: "Serverfarm im Keller", baseCost: 20000, baseDps: 360, desc: "Heizt die Wohnung gleich mit.", buyLine: "Serverfarm läuft. Der Keller ist jetzt eine Sauna mit Daten." },
+        { id: "botnetz", name: "Botnetz", baseCost: 120000, baseDps: 2200, desc: "Tausende Geräte, ein Wille.", buyLine: "Botnetz wach. Es grüßt freundlich und arbeitet." },
+        { id: "grossrechner", name: "Frecher Großrechner", baseCost: 750000, baseDps: 14000, desc: "Hackt schneller, als du gucken kannst.", buyLine: "Der Großrechner ist drin. Er nennt mich jetzt Chef. Gefällt mir." },
+        { id: "uplink", name: "Satelliten-Uplink", baseCost: 5000000, baseDps: 90000, desc: "Datenpakete aus dem Orbit.", buyLine: "Uplink steht. Die Pakete kommen jetzt von oben." },
+        { id: "quanten", name: "Quanten-Cluster", baseCost: 40000000, baseDps: 600000, desc: "Rechnet in mehreren Realitäten gleichzeitig.", buyLine: "Quanten-Cluster an. In einer Realität habe ich schon gewonnen." }
+      ];
+
+      var HARDWARE_NAMES = [
+        "Alter Laptop", "Laptop mit SSD", "Gaming-Laptop", "Workstation",
+        "Wassergekühlte Workstation", "Serverrack im Flur", "Eigener Serverraum",
+        "Rechenzentrum", "Rechenzentrum mit Notstrom", "Zwei Rechenzentren",
+        "Serverfarm auf Island", "Eigener Satellit", "Mondserver", "Quantenlabor",
+        "Etwas, das brummt und leuchtet", "Die Flamme selbst"
+      ];
+
+      function fmtMult(n) {
+        if (n >= 1000) return fmt(n);
+        if (Number.isInteger(n)) return String(n);
+        return n.toFixed(2).replace(".", ",").replace(/0$/, "");
+      }
+
+      var UPGRADES = [
+        { id: "klick", name: "Klickkraft", baseCost: 50, costGrowth: 3.5, maxLevel: 30,
+          desc: "Jeder Klick tut mehr weh. Für die Firewall.",
+          effectText: function (lvl) { return "Klick mal " + fmtMult(Math.pow(1.6, lvl)); } },
+        { id: "hardware", name: "Hardware", baseCost: 500, costGrowth: 6, maxLevel: 15,
+          desc: "Bessere Maschine, doppelte Klickstärke pro Stufe.",
+          effectText: function (lvl) {
+            var name = HARDWARE_NAMES[Math.min(lvl, HARDWARE_NAMES.length - 1)] || "Hardware";
+            return name + ", Klick mal " + fmtMult(Math.pow(2, lvl));
+          } },
+        { id: "leitung", name: "Schnelle Leitung", baseCost: 300, costGrowth: 4, maxLevel: 30,
+          desc: "Bots und Skripte liefern schneller.",
+          effectText: function (lvl) { return "Bot-Produktion mal " + fmtMult(Math.pow(1.8, lvl)); } },
+        { id: "tarnkappe", name: "Tarnkappen-Modus", baseCost: 400, costGrowth: 3, maxLevel: 25,
+          desc: "Weniger Fahndung, schnelleres Abkühlen.",
+          effectText: function (lvl) { return "Fahndungsanstieg mal " + fmtMult(Math.pow(0.72, lvl)); } }
+      ];
+
+      function totalGenerators(s) {
+        var sum = 0;
+        for (var k in s.generators) sum += s.generators[k] || 0;
+        return sum;
+      }
+
+      var ACHIEVEMENTS = [
+        { id: "erster-klick", name: "Erster Kontakt", desc: "Einmal klicken. Der Anfang vom Ende.", test: function (s) { return s.clicks >= 1; } },
+        { id: "hundert-klicks", name: "Fingerfertig", desc: "100 Klicks. Der Finger glüht.", test: function (s) { return s.clicks >= 100; } },
+        { id: "tausend-klicks", name: "Klickmaschine", desc: "1.000 Klicks. Respekt und Beileid.", test: function (s) { return s.clicks >= 1000; } },
+        { id: "erster-bot", name: "Nicht mehr allein", desc: "Den ersten Bot oder das erste Skript kaufen.", test: function (s) { return totalGenerators(s) >= 1; } },
+        { id: "zehn-bots", name: "Kleine Armee", desc: "10 Bots und Skripte besitzen.", test: function (s) { return totalGenerators(s) >= 10; } },
+        { id: "fuenfzig-bots", name: "Botflüsterer", desc: "50 Bots und Skripte besitzen.", test: function (s) { return totalGenerators(s) >= 50; } },
+        { id: "tsd", name: "Vierstellig", desc: "1.000 Datenpakete in einem Lauf verdienen.", test: function (s) { return s.runEarned >= 1000; } },
+        { id: "mio", name: "Millionär", desc: "1 Mio. Datenpakete in einem Lauf verdienen.", test: function (s) { return s.runEarned >= 1000000; } },
+        { id: "mrd", name: "Milliardär", desc: "1 Mrd. Datenpakete in einem Lauf verdienen.", test: function (s) { return s.runEarned >= 1000000000; } },
+        { id: "schule", name: "Hausaufgaben erledigt", desc: "Den Schul-PC freischalten.", test: function (s) { return s.unlockedTarget >= 1; } },
+        { id: "bank", name: "Tresorknacker", desc: "Die Bank freischalten.", test: function (s) { return s.unlockedTarget >= 6; } },
+        { id: "mond", name: "Mondlandung", desc: "Die Mondbasis freischalten.", test: function (s) { return s.unlockedTarget >= 9; } },
+        { id: "internet", name: "Das Internet brennt", desc: "Das Internet selbst freischalten.", test: function (s) { return s.unlockedTarget >= 10; } },
+        { id: "prestige", name: "Legende", desc: "Einmal Prestige machen und Ruf sammeln.", test: function (s) { return s.prestiges >= 1; } },
+        { id: "erwischt", name: "Erwischt, aber stolz", desc: "Einmal von der Fahndung geschnappt werden.", test: function (s) { return s.caught >= 1; } },
+        { id: "heiss", name: "Heiß gelaufen", desc: "Fahndungsstufe 90 erreichen und überleben.", test: function (s) { return s.heat >= 90; } }
+      ];
+
+      var CLICK_QUIPS = [
+        "Passwort war passwort123. Ich bin enttäuscht, aber nicht überrascht.",
+        "Firewall? Eher Feuerwand. Und ich bin die Flamme.",
+        "Zugriff gewährt. War ja auch nicht schwer.",
+        "Jemand sollte hier mal die Passwörter ändern. Ich warte.",
+        "Pakete geschnappt. Niemand hat was gemerkt.",
+        "Das war leichter als mein Morgenkaffee.",
+        "Admin heißt hier admin. Kreativ ist anders.",
+        "Ich klopfe nicht an. Ich komme einfach rein.",
+        "Sicherheit wurde hier offenbar als Deko verstanden.",
+        "Noch ein Paket. Die Sammlung wächst."
+      ];
+
+      /* Zahlen im deutschen Format */
+      var UNITS = [[1e15, "Brd."], [1e12, "Bio."], [1e9, "Mrd."], [1e6, "Mio."], [1e3, "Tsd."]];
+      function fmt(n) {
+        if (!Number.isFinite(n)) return "∞";
+        var sign = n < 0 ? "-" : "";
+        var abs = Math.abs(n);
+        if (abs < 1000) {
+          if (abs > 0 && abs < 10 && !Number.isInteger(abs)) {
+            return sign + abs.toFixed(1).replace(".", ",");
+          }
+          return sign + Math.floor(abs).toLocaleString("de-DE");
+        }
+        for (var i = 0; i < UNITS.length; i++) {
+          var value = UNITS[i][0], label = UNITS[i][1];
+          if (abs >= value) {
+            var v = abs / value;
+            var text = v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2);
+            return sign + text.replace(".", ",") + " " + label;
+          }
+        }
+        return sign + Math.floor(abs).toLocaleString("de-DE");
+      }
+
+      /* Spielstand */
+      var SAVE_KEY = "burning-intruder-save-v1";
+
+      function freshState(now) {
+        return {
+          version: 1, pakete: 0, runEarned: 0, allEarned: 0, clicks: 0,
+          generators: {}, upgrades: {}, unlockedTarget: 0, currentTarget: 0,
+          heat: 0, ruf: 0, prestiges: 0, caught: 0, achievements: [],
+          versteckt: false, lastSaved: now, dpsSnapshot: 0, startedAt: now
+        };
+      }
+
+      function sanitizeState(raw, now) {
+        if (typeof raw !== "object" || raw === null) return null;
+        function num(v, fallback) {
+          return typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : (fallback || 0);
+        }
+        function rec(v) {
+          var out = {};
+          if (typeof v !== "object" || v === null) return out;
+          for (var k in v) {
+            var val = v[k];
+            if (typeof val === "number" && Number.isFinite(val) && val >= 0) out[k] = Math.floor(val);
+          }
+          return out;
+        }
+        var base = freshState(now);
+        base.pakete = num(raw.pakete);
+        base.runEarned = num(raw.runEarned);
+        base.allEarned = num(raw.allEarned);
+        base.clicks = Math.floor(num(raw.clicks));
+        base.generators = rec(raw.generators);
+        base.upgrades = rec(raw.upgrades);
+        base.unlockedTarget = Math.min(Math.floor(num(raw.unlockedTarget)), TARGETS.length - 1);
+        base.currentTarget = Math.min(Math.floor(num(raw.currentTarget)), TARGETS.length - 1);
+        base.heat = Math.min(num(raw.heat), 100);
+        base.ruf = Math.floor(num(raw.ruf));
+        base.prestiges = Math.floor(num(raw.prestiges));
+        base.caught = Math.floor(num(raw.caught));
+        base.achievements = Array.isArray(raw.achievements)
+          ? raw.achievements.filter(function (a) { return typeof a === "string"; })
+          : [];
+        base.versteckt = raw.versteckt === true;
+        base.lastSaved = num(raw.lastSaved, now);
+        base.dpsSnapshot = num(raw.dpsSnapshot);
+        base.startedAt = num(raw.startedAt, now);
+        return base;
+      }
+
+      /* Reine Spiellogik */
+      function rufMult(s) { return 1 + s.ruf * 0.12; }
+      function targetOf(s) {
+        var i = Math.min(Math.max(s.currentTarget, 0), TARGETS.length - 1);
+        return TARGETS[i];
+      }
+      function clickValue(s) {
+        var klick = Math.pow(1.6, s.upgrades.klick || 0);
+        var hardware = Math.pow(2, s.upgrades.hardware || 0);
+        return klick * hardware * targetOf(s).clickMult * rufMult(s);
+      }
+      function baseDps(s) {
+        var sum = 0;
+        for (var i = 0; i < GENERATORS.length; i++) {
+          sum += (s.generators[GENERATORS[i].id] || 0) * GENERATORS[i].baseDps;
+        }
+        var leitung = Math.pow(1.8, s.upgrades.leitung || 0);
+        var zielBonus = Math.sqrt(targetOf(s).clickMult);
+        return sum * leitung * zielBonus * rufMult(s);
+      }
+      function dps(s) { return baseDps(s) * (s.versteckt ? 0.25 : 1); }
+      function heatGainFactor(s) { return Math.pow(0.72, s.upgrades.tarnkappe || 0); }
+      function heatDecay(s) {
+        var base = 0.04 + (s.upgrades.tarnkappe || 0) * 0.03;
+        return s.versteckt ? base + 2 : base;
+      }
+      function generatorCost(g, owned, amount) {
+        var growth = 1.15;
+        var first = g.baseCost * Math.pow(growth, owned);
+        if (amount <= 1) return Math.ceil(first);
+        return Math.ceil(first * ((Math.pow(growth, amount) - 1) / (growth - 1)));
+      }
+      function upgradeCost(u, level) { return Math.ceil(u.baseCost * Math.pow(u.costGrowth, level)); }
+      function pendingRuf(s) { return Math.floor(Math.sqrt(s.runEarned / 25000)); }
+      function wipeCost(s) { return Math.max(20, Math.ceil(s.pakete * 0.15)); }
+
+      /* Zustand und Oberflaeche */
+      var state = null;
+      var buyAmount = 1;
+      var logEntries = [];
+      var bonusUntil = 0;
+      var nextBonusAt = Date.now() + 60000;
+      var warned70 = false;
+      var warned90 = false;
+      var confirmPrestige = false;
+      var confirmReset = false;
+      var lastSaveAt = 0;
+      var toastTimer = null;
+      var signatures = { gen: "", up: "", targets: "", ach: "" };
+      var genButtons = {};
+      var upButtons = {};
+      var targetButtons = {};
+
+      function el(id) { return document.getElementById(id); }
+
+      function pushLog(text, kind) {
+        logEntries.unshift({ text: text, kind: kind || "info" });
+        logEntries = logEntries.slice(0, 9);
+        renderLog();
+      }
+      function renderLog() {
+        var list = el("logList");
+        list.innerHTML = "";
+        if (logEntries.length === 0) {
+          var li0 = document.createElement("li");
+          li0.className = "log-dim";
+          li0.textContent = "> Bereit.";
+          list.appendChild(li0);
+          return;
+        }
+        logEntries.forEach(function (entry) {
+          var li = document.createElement("li");
+          li.className = "log-" + entry.kind;
+          li.textContent = "> " + entry.text;
+          list.appendChild(li);
+        });
+      }
+
+      function showToast(text) {
+        var toast = el("toast");
+        toast.textContent = text;
+        toast.hidden = false;
+        if (toastTimer) window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(function () { toast.hidden = true; }, 4500);
+      }
+
+      function saveNow() {
+        if (!state) return;
+        try {
+          var snapshot = {};
+          for (var k in state) snapshot[k] = state[k];
+          snapshot.lastSaved = Date.now();
+          snapshot.dpsSnapshot = dps(state);
+          localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot));
+          lastSaveAt = Date.now();
+        } catch (e) {
+          /* Speicher nicht verfuegbar, Spiel laeuft weiter. */
+        }
+      }
+
+      function commit() {
+        var fresh = ACHIEVEMENTS.filter(function (a) {
+          return state.achievements.indexOf(a.id) === -1 && a.test(state);
+        });
+        if (fresh.length > 0) {
+          fresh.forEach(function (a) {
+            state.achievements.push(a.id);
+            pushLog("Erfolg freigeschaltet: " + a.name + ". " + a.desc, "good");
+          });
+          showToast("Erfolg: " + fresh[0].name);
+        }
+        state.dpsSnapshot = dps(state);
+        if (Date.now() - lastSaveAt > 1000) saveNow();
+        render();
+      }
+
+      function resetRun(rufGain, voluntary) {
+        var old = state;
+        var next = freshState(Date.now());
+        next.startedAt = old.startedAt;
+        next.allEarned = old.allEarned;
+        next.clicks = old.clicks;
+        next.ruf = old.ruf + rufGain;
+        next.prestiges = old.prestiges + (voluntary ? 1 : 0);
+        next.caught = old.caught + (voluntary ? 0 : 1);
+        next.achievements = old.achievements.slice();
+        state = next;
+        confirmPrestige = false;
+      }
+
+      function handleCaught() {
+        var gain = Math.floor(pendingRuf(state) / 2);
+        warned70 = false;
+        warned90 = false;
+        pushLog(
+          gain > 0
+            ? "Erwischt. Die Fahndung war schneller. Du startest neu und behältst " + gain + " Ruf als Trostpreis."
+            : "Erwischt. Die Fahndung war schneller. Neustart bei Nachbars WLAN. Klassiker.",
+          "bad"
+        );
+        showToast("Erwischt. Neustart mit Bonus.");
+        resetRun(gain, false);
+        commit();
+        saveNow();
+      }
+
+      /* Aktionen */
+      function doHack() {
+        if (!state || state.versteckt) return;
+        var gain = clickValue(state);
+        state.pakete += gain;
+        state.runEarned += gain;
+        state.allEarned += gain;
+        state.clicks += 1;
+        state.heat = Math.min(100, state.heat + targetOf(state).heatPerClick * heatGainFactor(state));
+        spawnFloater("+" + fmt(gain));
+        if (state.clicks % 25 === 0) {
+          pushLog(CLICK_QUIPS[Math.floor(Math.random() * CLICK_QUIPS.length)], "info");
+        }
+        if (state.heat >= 100) { handleCaught(); return; }
+        commit();
+      }
+
+      function spawnFloater(text) {
+        var zone = el("hackZone");
+        while (zone.querySelectorAll(".floater").length >= 8) {
+          zone.querySelector(".floater").remove();
+        }
+        var span = document.createElement("span");
+        span.className = "floater";
+        span.setAttribute("aria-hidden", "true");
+        span.style.left = (35 + Math.random() * 30) + "%";
+        span.textContent = text;
+        zone.appendChild(span);
+        window.setTimeout(function () { span.remove(); }, 900);
+      }
+
+      function buyGenerator(id) {
+        var gen = null;
+        GENERATORS.forEach(function (g) { if (g.id === id) gen = g; });
+        if (!gen) return;
+        var owned = state.generators[id] || 0;
+        var cost = generatorCost(gen, owned, buyAmount);
+        if (state.pakete < cost) return;
+        if (owned === 0) pushLog(gen.buyLine, "good");
+        state.pakete -= cost;
+        state.generators[id] = owned + buyAmount;
+        commit();
+      }
+
+      function buyUpgrade(id) {
+        var up = null;
+        UPGRADES.forEach(function (u) { if (u.id === id) up = u; });
+        if (!up) return;
+        var level = state.upgrades[id] || 0;
+        if (level >= up.maxLevel) return;
+        var cost = upgradeCost(up, level);
+        if (state.pakete < cost) return;
+        pushLog(up.name + " Stufe " + (level + 1) + ". " + up.effectText(level + 1) + ".", "good");
+        state.pakete -= cost;
+        state.upgrades[id] = level + 1;
+        commit();
+      }
+
+      function unlockTarget(index) {
+        var t = TARGETS[index];
+        if (!t || index !== state.unlockedTarget + 1 || state.pakete < t.unlockCost) return;
+        pushLog(t.unlockLine, "good");
+        showToast("Neues Ziel: " + t.name);
+        state.pakete -= t.unlockCost;
+        state.unlockedTarget = index;
+        state.currentTarget = index;
+        commit();
+      }
+
+      function selectTarget(index) {
+        if (index > state.unlockedTarget) return;
+        state.currentTarget = index;
+        commit();
+      }
+
+      function wipeTraces() {
+        var cost = wipeCost(state);
+        if (state.pakete < cost || state.heat < 5) return;
+        pushLog("Spuren verwischt. Die Logs sind jetzt erstaunlich leer. Zufall.", "good");
+        state.pakete -= cost;
+        state.heat = Math.max(0, state.heat - 45);
+        commit();
+      }
+
+      function toggleHide() {
+        pushLog(
+          state.versteckt
+            ? "Wieder da. Die Luft ist rein. Weiter geht es."
+            : "Versteckt. Produktion läuft auf Sparflamme, Fahndung kühlt ab.",
+          "warn"
+        );
+        state.versteckt = !state.versteckt;
+        commit();
+      }
+
+      function claimBonus() {
+        if (!bonusUntil || Date.now() > bonusUntil) return;
+        var gain = Math.max(50, state.pakete * 0.15 + baseDps(state) * 60);
+        bonusUntil = 0;
+        pushLog("Offenes Fenster genutzt. " + fmt(gain) + " Datenpakete eingesackt.", "good");
+        showToast("Bonus: +" + fmt(gain) + " Datenpakete");
+        state.pakete += gain;
+        state.runEarned += gain;
+        state.allEarned += gain;
+        commit();
+      }
+
+      function doPrestige() {
+        var gain = pendingRuf(state);
+        if (gain < 1) return;
+        warned70 = false;
+        warned90 = false;
+        pushLog("Absichtlich erwischen lassen. " + gain + " Ruf kassiert. Die Legende wächst, der Laptop bleibt alt.", "good");
+        showToast("Prestige: +" + gain + " Ruf");
+        resetRun(gain, true);
+        commit();
+        saveNow();
+      }
+
+      function doFullReset() {
+        confirmReset = false;
+        try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* egal */ }
+        state = freshState(Date.now());
+        warned70 = false;
+        warned90 = false;
+        pushLog("Alles gelöscht. Alter Laptop, Nachbars WLAN, wie am ersten Tag.", "warn");
+        commit();
+        saveNow();
+      }
+
+      /* Listen aufbauen */
+      function buildGenerators() {
+        var list = el("genList");
+        list.innerHTML = "";
+        genButtons = {};
+        GENERATORS.forEach(function (gen) {
+          var owned = state.generators[gen.id] || 0;
+          var visible = owned > 0 || state.runEarned >= gen.baseCost * 0.4 || gen.baseCost <= 100;
+          var li = document.createElement("li");
+          if (!visible) {
+            li.className = "locked-row";
+            li.innerHTML = "??? <span class=\"desc\">Noch zu groß für dich. Sammle weiter.</span>";
+            list.appendChild(li);
+            return;
+          }
+          var info = document.createElement("div");
+          info.className = "info";
+          var name = document.createElement("p");
+          name.className = "item-name";
+          name.textContent = gen.name + " ";
+          if (owned > 0) {
+            var ownedSpan = document.createElement("span");
+            ownedSpan.className = "owned";
+            ownedSpan.textContent = "mal " + owned;
+            name.appendChild(ownedSpan);
+          }
+          var desc = document.createElement("p");
+          desc.className = "desc";
+          desc.textContent = gen.desc + " Basis " + fmt(gen.baseDps) + " Pakete pro Sekunde.";
+          info.appendChild(name);
+          info.appendChild(desc);
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "buy-btn";
+          btn.addEventListener("click", function () { buyGenerator(gen.id); });
+          li.appendChild(info);
+          li.appendChild(btn);
+          list.appendChild(li);
+          genButtons[gen.id] = btn;
+        });
+      }
+
+      function buildUpgrades() {
+        var list = el("upList");
+        list.innerHTML = "";
+        upButtons = {};
+        UPGRADES.forEach(function (up) {
+          var level = state.upgrades[up.id] || 0;
+          var li = document.createElement("li");
+          var info = document.createElement("div");
+          info.className = "info";
+          var name = document.createElement("p");
+          name.className = "item-name";
+          name.textContent = up.name + " ";
+          var lvl = document.createElement("span");
+          lvl.className = "owned";
+          lvl.textContent = "Stufe " + level;
+          name.appendChild(lvl);
+          var desc = document.createElement("p");
+          desc.className = "desc";
+          desc.textContent = up.desc + " Aktuell: " + up.effectText(level) + ".";
+          info.appendChild(name);
+          info.appendChild(desc);
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "buy-btn";
+          btn.addEventListener("click", function () { buyUpgrade(up.id); });
+          li.appendChild(info);
+          li.appendChild(btn);
+          list.appendChild(li);
+          upButtons[up.id] = btn;
+        });
+      }
+
+      function buildTargets() {
+        var list = el("targetList");
+        list.innerHTML = "";
+        targetButtons = {};
+        TARGETS.forEach(function (t, index) {
+          var unlocked = index <= state.unlockedTarget;
+          var isNext = index === state.unlockedTarget + 1;
+          var active = index === state.currentTarget;
+          var li = document.createElement("li");
+          if (active) li.className = "active";
+          else if (!unlocked && !isNext) li.className = "far";
+          var info = document.createElement("div");
+          info.className = "info";
+          var name = document.createElement("p");
+          name.className = "item-name";
+          name.textContent = (index + 1) + ". " + (unlocked || isNext ? t.name : "???");
+          if (active) {
+            var tag = document.createElement("span");
+            tag.className = "active-tag";
+            tag.textContent = "AKTIV";
+            name.appendChild(tag);
+          }
+          var desc = document.createElement("p");
+          desc.className = "desc";
+          desc.textContent = "Klick mal " + fmt(t.clickMult) +
+            (unlocked ? " · freigeschaltet"
+              : isNext ? " · Freischalten kostet " + fmt(t.unlockCost) + " Pakete"
+              : " · erst das Ziel davor knacken");
+          info.appendChild(name);
+          info.appendChild(desc);
+          li.appendChild(info);
+          if (unlocked && !active) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "buy-btn";
+            btn.textContent = "Angreifen";
+            btn.addEventListener("click", function () { selectTarget(index); });
+            li.appendChild(btn);
+          }
+          if (isNext) {
+            var unlockBtn = document.createElement("button");
+            unlockBtn.type = "button";
+            unlockBtn.className = "buy-btn";
+            unlockBtn.setAttribute("aria-label", t.name + " freischalten für " + fmt(t.unlockCost) + " Datenpakete");
+            unlockBtn.innerHTML = "Knacken<span class=\"sub\">" + fmt(t.unlockCost) + " Pakete</span>";
+            unlockBtn.addEventListener("click", function () { unlockTarget(index); });
+            li.appendChild(unlockBtn);
+            targetButtons[index] = unlockBtn;
+          }
+          list.appendChild(li);
+        });
+      }
+
+      function buildAchievements() {
+        var list = el("achList");
+        list.innerHTML = "";
+        ACHIEVEMENTS.forEach(function (a) {
+          var done = state.achievements.indexOf(a.id) !== -1;
+          var li = document.createElement("li");
+          if (!done) li.className = "locked";
+          var name = document.createElement("p");
+          name.className = "item-name";
+          var mark = document.createElement("span");
+          mark.className = done ? "mark-done" : "mark-open";
+          mark.textContent = done ? "[x]" : "[ ]";
+          name.appendChild(mark);
+          name.appendChild(document.createTextNode(" " + a.name));
+          var desc = document.createElement("p");
+          desc.className = "desc";
+          desc.textContent = a.desc;
+          li.appendChild(name);
+          li.appendChild(desc);
+          list.appendChild(li);
+        });
+      }
+
+      function renderStats() {
+        var rows = [
+          ["Pakete in diesem Lauf", fmt(state.runEarned)],
+          ["Pakete insgesamt", fmt(state.allEarned)],
+          ["Klicks insgesamt", fmt(state.clicks)],
+          ["Bots und Skripte", fmt(totalGenerators(state))],
+          ["Prestige gemacht", fmt(state.prestiges)],
+          ["Erwischt worden", fmt(state.caught)],
+          ["Ruf", fmt(state.ruf)],
+          ["Erfolge", state.achievements.length + " von " + ACHIEVEMENTS.length]
+        ];
+        var grid = el("statGrid");
+        if (grid.children.length !== rows.length) {
+          grid.innerHTML = "";
+          rows.forEach(function () {
+            var div = document.createElement("div");
+            div.innerHTML = "<dt></dt><dd></dd>";
+            grid.appendChild(div);
+          });
+        }
+        rows.forEach(function (row, i) {
+          grid.children[i].querySelector("dt").textContent = row[0];
+          grid.children[i].querySelector("dd").textContent = row[1];
+        });
+      }
+
+      /* Anzeige aktualisieren */
+      function render() {
+        if (!state) return;
+        var s = state;
+        var target = targetOf(s);
+        var perClick = clickValue(s);
+        var perSec = dps(s);
+
+        el("pakete").textContent = fmt(s.pakete);
+        el("perSec").textContent = fmt(perSec);
+        el("perClick").textContent = "+" + fmt(perClick);
+        el("ruf").textContent = fmt(s.ruf);
+        el("rufMult").textContent = "mal " + fmtMult(rufMult(s));
+
+        var heatPct = Math.round(s.heat);
+        var heatColor = s.heat >= 85 ? "#ff2a1a" : s.heat >= 60 ? "#ff7a1a" : s.heat >= 35 ? "#ffb01a" : "#7dff9a";
+        el("heatLabel").textContent = "Fahndungsstufe" + (s.versteckt ? " (versteckt)" : "");
+        var heatNum = el("heatNum");
+        heatNum.textContent = heatPct + " von 100";
+        heatNum.style.color = heatColor;
+        var fill = el("heatFill");
+        fill.style.width = Math.min(100, s.heat) + "%";
+        fill.style.background = heatColor;
+        el("heatBar").setAttribute("aria-valuenow", String(heatPct));
+        el("heatWarn").hidden = s.heat < 70;
+
+        el("targetStage").textContent = "Aktuelles Ziel, Stufe " + (s.currentTarget + 1) + " von " + TARGETS.length;
+        el("targetName").textContent = target.name;
+        el("targetLine").textContent = target.line;
+        var hardwareLevel = s.upgrades.hardware || 0;
+        el("targetMeta").textContent = "Klick mal " + fmt(target.clickMult) + " · Hardware: " +
+          (hardwareLevel === 0 ? "Alter Laptop" : "Stufe " + hardwareLevel);
+
+        var hackBtn = el("hackBtn");
+        hackBtn.disabled = s.versteckt;
+        hackBtn.setAttribute("aria-label", s.versteckt ? "Versteckt, Hacken pausiert" : target.name + " hacken");
+        hackBtn.classList.toggle("alarm-pulse", s.heat >= 85 && !s.versteckt);
+        el("hackFlame").classList.toggle("flame-pulse", !s.versteckt);
+        el("hackBig").textContent = s.versteckt ? "Versteckt" : "Hacken";
+        el("hackSmall").textContent = s.versteckt
+          ? "Produktion auf Sparflamme, Fahndung kühlt ab"
+          : "+" + fmt(perClick) + " " + (perClick === 1 ? "Datenpaket" : "Datenpakete") + " pro Klick";
+
+        el("bonusBtn").hidden = !(bonusUntil && Date.now() <= bonusUntil);
+
+        var wipe = wipeCost(s);
+        el("wipeBtn").disabled = s.pakete < wipe || s.heat < 5;
+        el("wipeSub").textContent = "Fahndung minus 45, kostet " + fmt(wipe) + " Pakete";
+        el("hideTitle").textContent = s.versteckt ? "Wieder auftauchen" : "Verstecken";
+        el("hideSub").textContent = s.versteckt
+          ? "Volle Produktion, volles Risiko"
+          : "Nur 25 Prozent Produktion, Fahndung sinkt";
+
+        /* Bots: neu aufbauen, wenn sich Sichtbarkeit oder Besitz aendert */
+        var genSig = buyAmount + "|" + GENERATORS.map(function (g) {
+          var owned = s.generators[g.id] || 0;
+          var visible = owned > 0 || s.runEarned >= g.baseCost * 0.4 || g.baseCost <= 100;
+          return (visible ? "1" : "0") + ":" + owned;
+        }).join(",");
+        if (genSig !== signatures.gen) { signatures.gen = genSig; buildGenerators(); }
+        GENERATORS.forEach(function (gen) {
+          var btn = genButtons[gen.id];
+          if (!btn) return;
+          var cost = generatorCost(gen, s.generators[gen.id] || 0, buyAmount);
+          btn.innerHTML = fmt(cost) + "<span class=\"sub\">Pakete</span>";
+          btn.disabled = s.pakete < cost;
+          btn.setAttribute("aria-label", gen.name + " kaufen für " + fmt(cost) + " Datenpakete");
+        });
+
+        var upSig = UPGRADES.map(function (u) { return s.upgrades[u.id] || 0; }).join(",");
+        if (upSig !== signatures.up) { signatures.up = upSig; buildUpgrades(); }
+        UPGRADES.forEach(function (up) {
+          var btn = upButtons[up.id];
+          if (!btn) return;
+          var level = s.upgrades[up.id] || 0;
+          var maxed = level >= up.maxLevel;
+          var cost = upgradeCost(up, level);
+          btn.innerHTML = maxed ? "Maximum" : fmt(cost) + "<span class=\"sub\">Pakete</span>";
+          btn.disabled = maxed || s.pakete < cost;
+          btn.setAttribute("aria-label", up.name + " verbessern für " + fmt(cost) + " Datenpakete");
+        });
+
+        var rufPending = pendingRuf(s);
+        el("prestigeText").innerHTML =
+          "Lass dich absichtlich erwischen und starte neu. Dafür gibt es Ruf, und jeder Rufpunkt macht alles dauerhaft um 12 Prozent schneller. Aktuell würdest du <strong>" +
+          fmt(rufPending) + " Ruf</strong> bekommen. Bots, Upgrades und Ziele gehen dabei verloren. Ruf und Erfolge bleiben.";
+        el("prestigeHint").hidden = rufPending >= 1;
+        el("prestigeBtn").hidden = rufPending < 1 || confirmPrestige;
+        el("prestigeConfirm").hidden = !(rufPending >= 1 && confirmPrestige);
+        el("prestigeYes").textContent = "Ja, erwischen lassen und " + fmt(rufPending) + " Ruf kassieren";
+
+        var targetSig = s.unlockedTarget + ":" + s.currentTarget;
+        if (targetSig !== signatures.targets) { signatures.targets = targetSig; buildTargets(); }
+        for (var idx in targetButtons) {
+          var t = TARGETS[Number(idx)];
+          if (t) targetButtons[idx].disabled = s.pakete < t.unlockCost;
+        }
+
+        renderStats();
+        var achSig = s.achievements.join(",");
+        if (achSig !== signatures.ach) { signatures.ach = achSig; buildAchievements(); }
+
+        el("resetBtn").hidden = confirmReset;
+        el("resetConfirm").hidden = !confirmReset;
+      }
+
+      /* Spielschleife */
+      var lastTick = Date.now();
+      function tick() {
+        if (!state) return;
+        var now = Date.now();
+        var dt = Math.min((now - lastTick) / 1000, 2);
+        lastTick = now;
+        if (dt <= 0) return;
+
+        var gain = dps(state) * dt;
+        var target = targetOf(state);
+        var heat = state.heat;
+        if (state.versteckt) {
+          heat = Math.max(0, heat - heatDecay(state) * dt);
+        } else {
+          var botHeat = totalGenerators(state) > 0 ? target.heatPerSec * heatGainFactor(state) : 0;
+          heat = Math.max(0, Math.min(100, heat + (botHeat - heatDecay(state)) * dt));
+        }
+
+        if (heat >= 70 && !warned70) {
+          warned70 = true;
+          pushLog("Fahndungsstufe 70. Es wird warm. Spuren verwischen wäre jetzt schlau.", "warn");
+        }
+        if (heat < 55) warned70 = false;
+        if (heat >= 90 && !warned90) {
+          warned90 = true;
+          pushLog("Fahndungsstufe 90. Gleich klopft es an der Tür. Versteck dich oder verwisch die Spuren.", "bad");
+        }
+        if (heat < 75) warned90 = false;
+
+        if (bonusUntil && now > bonusUntil) {
+          bonusUntil = 0;
+          pushLog("Das offene Fenster ist wieder zu. Pech gehabt.", "warn");
+        }
+        if (now >= nextBonusAt && !bonusUntil) {
+          bonusUntil = now + 12000;
+          nextBonusAt = now + 70000 + Math.random() * 60000;
+          pushLog("Offenes Fenster entdeckt. Schnell zugreifen, bevor es jemand schließt.", "good");
+        }
+
+        if (gain === 0 && heat === state.heat && !bonusUntil) return;
+        state.pakete += gain;
+        state.runEarned += gain;
+        state.allEarned += gain;
+        state.heat = heat;
+        if (heat >= 100) { handleCaught(); return; }
+        commit();
+      }
+
+      /* Start */
+      function init() {
+        var now = Date.now();
+        var loaded = null;
+        try {
+          var raw = localStorage.getItem(SAVE_KEY);
+          if (raw) loaded = sanitizeState(JSON.parse(raw), now);
+        } catch (e) {
+          loaded = null;
+        }
+        state = loaded || freshState(now);
+
+        var elapsedSec = Math.max(0, (now - state.lastSaved) / 1000);
+        if (elapsedSec > 120 && state.dpsSnapshot > 0) {
+          var capped = Math.min(elapsedSec, 8 * 3600);
+          var gain = capped * state.dpsSnapshot * 0.5;
+          if (gain >= 1) {
+            state.pakete += gain;
+            state.runEarned += gain;
+            state.allEarned += gain;
+            state.heat = Math.max(0, state.heat - elapsedSec / 60);
+            el("offlineText").innerHTML =
+              "Während du weg warst (" + Math.round(elapsedSec / 60) + " Min.), haben deine Bots <strong>" +
+              fmt(gain) + " Datenpakete</strong> gesammelt. Halbe Kraft, ganze Treue.";
+            el("offlineBanner").hidden = false;
+          }
+        }
+
+        pushLog(
+          state.clicks > 0
+            ? "Wieder da. Der Laptop brummt schon. Weiter geht es."
+            : "Alter Laptop an. Nachbars WLAN blinkt verlockend. Klick dich rein.",
+          "info"
+        );
+        render();
+        saveNow();
+        window.setInterval(tick, 100);
+      }
+
+      /* Ereignisse */
+      el("hackBtn").addEventListener("click", doHack);
+      el("wipeBtn").addEventListener("click", wipeTraces);
+      el("hideBtn").addEventListener("click", toggleHide);
+      el("bonusBtn").addEventListener("click", claimBonus);
+      el("offlineOk").addEventListener("click", function () { el("offlineBanner").hidden = true; });
+      el("buy1").addEventListener("click", function () {
+        buyAmount = 1;
+        el("buy1").setAttribute("aria-pressed", "true");
+        el("buy10").setAttribute("aria-pressed", "false");
+        render();
+      });
+      el("buy10").addEventListener("click", function () {
+        buyAmount = 10;
+        el("buy1").setAttribute("aria-pressed", "false");
+        el("buy10").setAttribute("aria-pressed", "true");
+        render();
+      });
+      el("prestigeBtn").addEventListener("click", function () { confirmPrestige = true; render(); });
+      el("prestigeNo").addEventListener("click", function () { confirmPrestige = false; render(); });
+      el("prestigeYes").addEventListener("click", doPrestige);
+      el("resetBtn").addEventListener("click", function () { confirmReset = true; render(); });
+      el("resetNo").addEventListener("click", function () { confirmReset = false; render(); });
+      el("resetYes").addEventListener("click", doFullReset);
+
+      ["aufruesten", "ziele", "erfolge"].forEach(function (tab) {
+        el("tabBtn-" + tab).addEventListener("click", function () {
+          ["aufruesten", "ziele", "erfolge"].forEach(function (other) {
+            el("tabBtn-" + other).setAttribute("aria-selected", other === tab ? "true" : "false");
+            el("tab-" + other).hidden = other !== tab;
+          });
+        });
+      });
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "hidden") saveNow();
+      });
+      window.addEventListener("beforeunload", saveNow);
+
+      init();
+    </script>
+  </body>
+</html>
